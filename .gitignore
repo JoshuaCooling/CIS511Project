@@ -63,7 +63,7 @@ BenchmarkDotNet.Artifacts/
 # .NET
 project.lock.json
 project.fragment.lock.json
-artifacts/
+# artifacts/ is not ignored: this repo keeps its software engineering diagrams there.
 
 # Tye
 .tye/

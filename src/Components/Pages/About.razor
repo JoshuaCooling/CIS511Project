@@ -1,0 +1,92 @@
+@page "/about"
+
+@using Microsoft.EntityFrameworkCore
+@using ReportingDashboard.Data
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+
+<PageTitle>About</PageTitle>
+
+<h1>About this dashboard</h1>
+<p class="lead-text">
+    The Reporting Dashboard keeps company reports in one place. You see the
+    reports that apply to your role, and sensitive reports stay private.
+</p>
+
+<section class="panel">
+    <h2>Problem statement and motivation</h2>
+    <p class="mb-0">
+        There is currently a high demand to generate new reports that can be distributed to
+        specific people for various departments and users in the company. There is legacy
+        infrastructure that has become difficult to maintain and is also not capable of adding
+        modern features like role-based access. Managers and executives just have to hope that
+        users don’t accidentally enter a URL that contains a sensitive report. The legacy
+        reporting structure also does not have centralized business logic. Different reports
+        running in different locations have logic and queries that do not necessarily align
+        with each other. Third party software like Power BI is built for this but comes with
+        recurring licensing costs. For a couple of users, managers find this acceptable, but
+        management also wants these reports accessible by a larger audience, which means that these
+        licensing costs add up. They need a system that will have role-based access, that has a
+        modern user interface, and that does not come with recurring licensing costs.
+    </p>
+</section>
+
+<section class="panel">
+    <h2>Using a report</h2>
+    <ul class="mb-0">
+        <li>Open a report from the <a href="">Home</a> or <a href="reports">Reports</a> page.</li>
+        <li>The key numbers are at the top, followed by a chart and a table with every month.</li>
+        <li>Hover over any part of a chart to see the exact amount.</li>
+        <li>Select <strong>Export to PDF</strong> to save or share a copy of the report.</li>
+        <li>Select <strong>Export to Excel</strong> to work with the numbers yourself.</li>
+    </ul>
+</section>
+
+<section class="panel table-responsive">
+    <h2>Who can view each report</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Report</th>
+                @foreach (var role in roles)
+                {
+                    <th>@role.RoleName</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var report in reports)
+            {
+                <tr>
+                    <td>@report.Title</td>
+                    @foreach (var role in roles)
+                    {
+                        <td>@(role.HasAccessTo(report) ? "Yes" : "No")</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="mt-3 mb-0">If you need a report that your role cannot view, talk to your manager.</p>
+</section>
+
+<section class="panel">
+    <h2>Demonstration version</h2>
+    <p class="mb-0">
+        The people and numbers shown here are samples. <strong>View as</strong> is only
+        included to demonstrate what each role can see. In regular use, you would log in
+        and only see your own reports.
+    </p>
+</section>
+
+@code {
+    private List<Role> roles = [];
+    private List<Report> reports = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        roles = await db.ReportRoles.Include(r => r.Permissions).OrderBy(r => r.RoleId).ToListAsync();
+        reports = await db.Reports.OrderBy(r => r.ReportId).ToListAsync();
+    }
+}

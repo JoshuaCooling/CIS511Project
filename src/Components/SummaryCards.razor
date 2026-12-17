@@ -1,0 +1,34 @@
+@using Microsoft.EntityFrameworkCore
+@using ReportingDashboard.Data
+@using ReportingDashboard.Reports
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+
+@* Shows a report's key numbers. Only use this after checking that the
+   active user is permitted to view the report. *@
+
+@if (items.Count > 0)
+{
+    <dl class="summary">
+        @foreach (var item in items)
+        {
+            <div class="summary-item">
+                <dt>@item.Label</dt>
+                <dd class="summary-value">@item.Value</dd>
+                <dd class="summary-detail">@item.Detail</dd>
+            </div>
+        }
+    </dl>
+}
+
+@code {
+    [Parameter, EditorRequired] public int ReportId { get; set; }
+
+    private List<SummaryItem> items = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        items = await ReportSummary.BuildAsync(ReportId, db);
+    }
+}

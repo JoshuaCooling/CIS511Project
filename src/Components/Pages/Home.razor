@@ -1,0 +1,43 @@
+@page "/"
+
+@using ReportingDashboard.Data
+@using ReportingDashboard.Services
+
+@inject ActiveUserService ActiveUsers
+
+<PageTitle>Reporting Dashboard</PageTitle>
+
+<h1>Welcome, @activeUser?.Name</h1>
+<p class="lead-text">
+    Your role is <strong>@activeUser?.Role?.RoleName</strong>, which gives you access to
+    @reports.Count @(reports.Count == 1 ? "report" : "reports").
+</p>
+
+@foreach (var report in reports)
+{
+    <section class="panel">
+        <div class="report-header">
+            <div>
+                <h2>@report.Title</h2>
+                <p>@report.Description</p>
+            </div>
+            @if (!string.IsNullOrEmpty(report.PagePath))
+            {
+                <a class="btn btn-primary" href="@report.PagePath"
+                   aria-label="Open @report.Title">Open report</a>
+            }
+        </div>
+        <SummaryCards ReportId="report.ReportId" @key="report.ReportId" />
+    </section>
+}
+
+@code {
+    private User? activeUser;
+    private List<Report> reports = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        activeUser = await ActiveUsers.GetActiveUserAsync();
+        reports = await ActiveUsers.GetPermittedReportsAsync();
+    }
+}
